@@ -4,10 +4,8 @@ require_relative '../spec_helper'
 
 RSpec.describe 'Buildpack execution' do
   context 'when building a basic Go HTTP app' do
-    let(:app) { Hatchet::Runner.new('spec/fixtures/basic_http_122') }
-
     it 'successfully compiles and detects Go version' do
-      app.deploy do |app|
+      Hatchet::Runner.new('spec/fixtures/basic_http_122').deploy do |app|
         output = clean_output(app.output)
 
         # Verify Go detection

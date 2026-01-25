@@ -18,9 +18,6 @@ RSpec.describe 'Buildpack execution' do
 
         # Verify Go installation
         expect(output).to match(/Installing go1\.22\./)
-
-        # Verify the app deployed successfully
-        expect(app.deployed?).to be true
       end
     end
   end

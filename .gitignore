@@ -4,8 +4,7 @@ Gemfile.lock
 vendor/bundle/
 
 # Hatchet
-.hatchet/
-hatchet.lock
+.hatchet/repos/
 
 # RSpec
 .rspec_status

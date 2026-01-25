@@ -19,4 +19,21 @@ RSpec.describe 'Buildpack execution' do
       end
     end
   end
+
+  context 'when building go-getting-started' do
+    it 'successfully builds the official getting started app' do
+      Hatchet::Runner.new('go-getting-started').deploy do |app|
+        output = clean_output(app.output)
+
+        # Verify Go detection
+        expect(output).to include('Go app detected')
+
+        # Verify Go installation
+        expect(output).to match(/Installing go1\./)
+
+        # Verify the build completes successfully
+        expect(output).to include('Registering launch processes')
+      end
+    end
+  end
 end

@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Usage: bin/test <build-dir> <env-dir>
+# See: https://devcenter.heroku.com/articles/testpack-api#bin-test
+
+set -euo pipefail
+
+BUILD_DIR="${1}"
+CNB_BUILD_DIR="${BUILD_DIR}/.heroku/cnb/go"
+
+BUILDPACK_DIR=$(cd "$(dirname "$(dirname "${BASH_SOURCE[0]}")")" && pwd)
+
+source "${BUILDPACK_DIR:?}/lib/output.sh"
+
+test_process_type="test"
+
+if test_command=$(python3 "${BUILDPACK_DIR}/lib/parse_launch_toml.py" "${CNB_BUILD_DIR}/layers/launch.toml" --process "${test_process_type}"); then
+	echo "Running ${test_process_type} command: \`${test_command}\`" | output::indent
+
+	cd "${BUILD_DIR}"
+	eval "${test_command}" |& output::indent
+else
+	# A `test` process type should always be added during compilation when
+	# CNB_EXEC_ENV=test, so this error should not occur with official releases.
+	output::error <<-EOF
+		Error: No '${test_process_type}' process found in launch.toml.
+
+		This error is most likely caused by an internal buildpack bug.
+
+		If you see this error, please file an issue here:
+		https://github.com/heroku/heroku-buildpack-go-next/issues/new
+	EOF
+	exit 1
+fi

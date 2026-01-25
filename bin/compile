@@ -187,7 +187,12 @@ remove_non_launch_layers() {
 				;;
 			*)
 				if ! grep -q '^launch = true' "${layer_toml}"; then
-					rm -rf "${layer_toml%.toml}" "${layer_toml}"
+					local layer_dir="${layer_toml%.toml}"
+					# Go module cache has read-only files, so we need to make them writable first
+					if [[ -d "${layer_dir}" ]]; then
+						chmod -R u+w "${layer_dir}" 2>/dev/null || true
+					fi
+					rm -rf "${layer_dir}" "${layer_toml}"
 				fi
 				;;
 		esac

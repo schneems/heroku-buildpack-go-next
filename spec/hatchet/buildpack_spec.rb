@@ -31,8 +31,8 @@ RSpec.describe 'Buildpack execution' do
         # Verify Go installation
         expect(output).to match(/Installing go1\./)
 
-        # Verify the build completes successfully
-        expect(output).to include('Registering launch processes')
+        # Verify the build completes (app has Procfile, so skip launch process registration)
+        expect(output).to include('Skipping launch process registration (Procfile detected)')
       end
     end
   end

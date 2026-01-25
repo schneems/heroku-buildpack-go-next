@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Usage: bin/detect <build-dir>
+# See: https://devcenter.heroku.com/articles/buildpack-api
+
+set -euo pipefail
+
+BUILD_DIR="${1}"
+
+# The absolute path to the root of the buildpack.
+BUILDPACK_DIR=$(cd "$(dirname "$(dirname "${BASH_SOURCE[0]}")")" && pwd)
+
+source "${BUILDPACK_DIR}/lib/output.sh"
+
+# Detect Go module file
+if [[ -f "${BUILD_DIR}/go.mod" ]]; then
+	echo "Go"
+	exit 0
+fi
+
+output::error <<EOF
+Error: Your app is configured to use the Go buildpack, but we
+couldn't find a go.mod file.
+
+A Go app on Heroku must have a go.mod file in the root directory
+of its source code.
+
+Currently the root directory of your app contains:
+
+$(ls -1A --indicator-style=slash "${BUILD_DIR}" || true)
+
+If your app already has a go.mod file, check that it:
+
+1. Is in the top-level directory (not a subdirectory).
+2. Isn't listed in '.gitignore' or '.slugignore'.
+3. Has been added to the Git repository and committed.
+
+Otherwise, run 'go mod init' to create a go.mod file.
+
+For more information, see:
+https://devcenter.heroku.com/articles/go-support
+EOF
+exit 1

@@ -17,7 +17,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v6
       - name: Run ShellCheck
-        run: shellcheck bin/*
+        run: shellcheck --check-sourced bin/* lib/*.sh vendor/*.sh
 
   integration-test:
     runs-on: ubuntu-24.04
